@@ -22,7 +22,7 @@ Give each coding agent an instance: a workspace with notes and an inbox. Send a 
 ## Three loose parts
 
 - **Adapter — connect a coding tool.** Use `pi`, Claude Code, Codex, or experimental Antigravity. Each workspace keeps its files, notes, and inbox when you switch CLIs. The new CLI starts its own conversation.
-- **Instance — hand off work.** A message is a file in `.aaio/inbox/`. The watcher wakes the right instance. A manager can delegate to workers and collect replies; scripts and CI can send tasks the same way.
+- **Instance — hand off work.** A message is a file in `.aaio/inbox/`. [See how a message wakes an instance](#how-a-message-wakes-an-instance). A manager can delegate to workers and collect replies; scripts and CI can send tasks the same way.
 - **Observer — see what happened.** Inspect a command and its output, check whether a message was read, send a follow-up, or stop a run. The web UI reads the event log, so you don't have to keep a tab open.
 
 The agent is the external CLI. AAIO supplies the other three parts. See the [technical reference](../README.md) for how they fit together.
@@ -64,6 +64,35 @@ serve.py
 Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI. Closing your browser stops neither the observer nor the instances. Run `watch.py --stop` to pause new runs across the whole installation while active turns finish.
 
 For Claude Code, Codex, experimental Antigravity, custom paths, switching CLIs, or uninstalling, see the [Deployment guide](../DEPLOY.md).
+
+## How a message wakes an instance
+
+**Sending a message puts a file in an inbox. It doesn’t start a model.** In the screenshot above, `release` asks `docs` to fix two links. Here’s what happens after you start Watch.
+
+![Watch scans the registry tree. In the release group, tests has an empty inbox. Only docs has a task, so its runtime starts a CLI turn through the adapter.](../docs/images/message-wake.png)
+
+1. **Deliver.** `release` writes a file with `to: docs` in its outbox. Its runtime looks up `docs` by name and delivers the file to `docs/.aaio/inbox/`. The observer and external scripts can write to that inbox directly.
+2. **Scan.** One `watch.py` walks the tree of `registry.toml` files every 60 seconds by default. After delivering a task, the observer or the sending runtime asks Watch to scan right away (dashed arrow). A script can do the same with `watch.py --wake`.
+3. **Check.** For each enabled group, Watch runs a small local check for every direct member. Both `tests` and `docs` get checked. With no work, `tests` exits without calling a model. The task for `docs` has a positive budget, so it can start when a slot is free.
+4. **Run.** The adapter starts one turn in the configured coding CLI. The runtime records the reply in the event log. You can reopen the observer later to see it, or `docs` can send a message back to `release` through its own outbox.
+
+**Delivered but not running?** Check [Watch and the recipient’s group switch](../docs/observer.md#start-and-select). **Root** controls `release` itself; the switch on the `release` row controls `docs`. Messages wait while their switch is off. A message with `budget: 0` is just a note and never triggers a wake on its own.
+
+<details>
+<summary>What does the message file look like?</summary>
+
+In the `release` workspace, the instance writes `.aaio/outbox/fix-links.md`:
+
+```text
+to: docs
+type: goal
+
+Fix both broken links. Run the link checker again.
+```
+
+Delivery adds the sender and remaining budget. The recipient reads the file in its own `.aaio/inbox/` and can reply by writing a new file with `to: release`. The tree controls which instances get checked, not who may send to whom.
+
+</details>
 
 ## Using the observer
 

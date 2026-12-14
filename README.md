@@ -148,6 +148,8 @@ All testing overrides start with `AAIO_TEST_` and are **unset by default** (norm
 
 ## How the system works
 
+[Diagram: how a message wakes an instance](.github/README.md#how-a-message-wakes-an-instance)
+
 ### Instances: runtime + adapter
 
 An instance is a workspace directory `<path>` paired with `<path>/.aaio/`. When you run `recruit.py`, it copies the instance runtime (`instance/runtime/run.py` and its helpers) into `.aaio/runtime/`, copies the selected adapter's files into `.aaio/adapter/` according to `adapters/<name>/MANIFEST.toml`, creates the runtime directories, writes pointers under `local/` (`home`, `manager`, `workdir`, `adapter`, `config`), and adds the instance to the appropriate `registry.toml`.
@@ -167,7 +169,7 @@ The model's **working directory is `<path>`**; all runtime gear (`IDENTITY.md`, 
 The runtime never calls a model or runs agent tools itself, and it is the **only writer** of `local/events.db`, `inbox/ERROR.md`, and `STALLED.md`. Every event printed by an adapter is validated against `adapters/contract/events.json` before being written.
 
 - **Real-time delivery and persistent budgets:** While an adapter turn is running, the runtime checks `outbox/` every 2 seconds and delivers finished messages (files unchanged for 3 seconds) immediately, plus once at the start and end of each tick. Message balances live in `local/budget.db`: incoming messages raise the balance to the larger value, and each sent message costs 1 (minimum 0). Outgoing `budget:` headers can only lower the value.
-- **Adapter (`<instance>/adapter/run.py`)** wraps a single coding CLI (`pi`, `claude`, `codex`, or `agy`). The CLI owns its model loop, session history, and built-in tools; the adapter reads the wake text from the log and the instance's block from `<global dir>/config.toml`, launches one CLI turn, and streams contract events to stdout.
+- **Adapter (`<instance>/adapter/run.py`)** wraps a single coding CLI (`pi`, `claude`, `codex`, or `agy`). The CLI owns its model loop, session history, and built-in tools; the adapter receives the wake text on stdin, reads the instance's block from `<global dir>/config.toml`, launches one CLI turn, and streams contract events to stdout.
 - **Adding an adapter:** Create `adapters/<name>/` with `run.py` and `MANIFEST.toml`, and add a block tagged `adapter = "<name>"` in `config.toml`. Read section 5 of [`adapters/INTERFACE.md`](adapters/INTERFACE.md) for all requirements an adapter must satisfy.
 - **Groups and addressing:** A **manager** has its own `registry.toml` listing its **workers** (and optionally sub-managers). One `watch.py` process walks the entire tree from the root registry and wakes instances in every registry with `scan = true` (group registries start `false`; a manager enables its group with `ops.py scan on`). Instance names are unique across the tree, so `to: <name>` reaches any instance directly; legacy path forms (`name/name`, `/name`, `..`, `.`) still work.
 

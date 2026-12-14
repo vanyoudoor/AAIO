@@ -18,6 +18,8 @@
 
 **Try it on this example:** To wake `release`, check **1 + 2**. To wake `docs`, check **1** and the **3** switch on the `release` row. Select the recipient at **5**, type at **16**, keep **22** above zero and press **25**. Look for **11** and then **13**.
 
+[How a message wakes an instance](../.github/README.md#how-a-message-wakes-an-instance) — follow a task from the `release` outbox to the `docs` inbox and see when the CLI starts.
+
 ## Toolbar
 
 | # | Control | What it does |
