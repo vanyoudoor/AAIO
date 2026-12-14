@@ -1,0 +1,17 @@
+# Manifest for this adapter; the format is described in adapters/INTERFACE.md §6 ①.
+#
+# claude is a **black-box adapter**: sessions, models and tools all belong to Claude Code. So
+#   · only one run.py goes into the instance (no tools/, no assemble/tool);
+#   · the machine needs the `claude` command (requires); init --check and recruit warn if it is missing;
+#   · each adapter reads its own config keys (see adapters/claude/README.md).
+
+name = "claude"
+
+requires = ["claude"]
+
+config_keys = ["model", "permission_mode", "config_dir"]
+
+[[copy]]
+from = ""
+to = "adapter"
+files = ["run.py"]

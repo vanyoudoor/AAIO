@@ -1,0 +1,7 @@
+__pycache__/
+.regress/
+.aaio-home-path
+.aaio-home/
+.aaio/
+.env
+.env.local

@@ -1,0 +1,17 @@
+# Manifest for this adapter; the format is described in adapters/INTERFACE.md §6 ①.
+#
+# codex is a **black-box adapter**: sessions, models and tools all belong to the OpenAI Codex CLI (`codex exec --json`).
+#   · run.py + codex_quota.py go into the instance;
+#   · the machine needs the `codex` command (requires); init --check and recruit warn if it is missing;
+#   · model / provider / credentials live in codex's own config (default ~/.codex/config.toml); see adapters/codex/README.md.
+
+name = "codex"
+
+requires = ["codex"]
+
+config_keys = ["model", "sandbox", "reasoning_effort", "profile", "codex_home", "quota_home", "command", "extra_args"]
+
+[[copy]]
+from = ""
+to = "adapter"
+files = ["run.py", "codex_quota.py"]

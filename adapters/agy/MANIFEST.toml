@@ -1,0 +1,18 @@
+# Manifest for this adapter; the format is described in adapters/INTERFACE.md §6 ①.
+#
+# agy is a **black-box adapter**: sessions, models and tools all belong to the Google Antigravity CLI
+# (`agy -p … --output-format stream-json`).
+#   · only run.py goes into the instance;
+#   · the machine needs the `agy` command (requires); init --check and recruit warn if it is missing;
+#   · login and the model list live on agy's side (~/.gemini/antigravity-cli); see adapters/agy/README.md.
+
+name = "agy"
+
+requires = ["agy"]
+
+config_keys = ["model", "effort", "mode", "permissions", "sandbox", "command", "extra_args"]
+
+[[copy]]
+from = ""
+to = "adapter"
+files = ["run.py"]

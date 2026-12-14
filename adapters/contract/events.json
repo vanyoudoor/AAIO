@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "note": "Machine-readable part of the event contract. Field types: 'string' / 'integer' / 'boolean' / 'object' / 'string[]'; '|null' means it may be null. Nobody adds fields on their own: to add one, change this file and all three parts follow.",
+  "events": {
+    "user_message": {
+      "direction": "input",
+      "to_model": true,
+      "required": { "text": "string" },
+      "optional": { "files": "string[]", "attempt": "integer", "unfinished": "string[]", "carried": "integer", "harness_switch": "string" }
+    },
+    "tool_result": {
+      "direction": "input",
+      "to_model": true,
+      "required": { "tool_use_id": "string", "inline": "string", "is_error": "boolean", "name": "string" },
+      "optional": { "exit": "integer|null", "blob": "string" }
+    },
+    "assistant_message": {
+      "direction": "output",
+      "to_model": true,
+      "required": { "blocks": "block[]" },
+      "optional": { "stop": "string", "usage": "object" }
+    },
+    "error": {
+      "direction": "output",
+      "to_model": false,
+      "required": { "class": "string", "message": "string" },
+      "optional": { "status": "integer|null" }
+    },
+    "user_note": {
+      "direction": "output",
+      "to_model": false,
+      "required": { "kind": "string", "text": "string" },
+      "optional": { "next": "string", "task": "string" }
+    }
+  },
+  "blocks": {
+    "thinking": {
+      "required": { "kind": "string", "provider": "string", "model": "string", "opaque_b64": "string" }
+    },
+    "text": {
+      "required": { "kind": "string", "text": "string" }
+    },
+    "tool_use": {
+      "required": { "kind": "string", "id": "string", "name": "string", "input": "object" }
+    }
+  },
+  "usage": {
+    "note": "Optional readings on assistant_message, in OpenAI's shape. Anyone may omit them; report prompt_tokens when possible (the observer uses it as the exact anchor for context use); black-box adapters that cannot get it may report only the other two. prompt_tokens is the input of \"the one request behind this reply\", not the sum of a turn's requests; total_tokens is real consumption (summed per message) and need not equal the sum of the other two when several requests are behind it.",
+    "optional": { "prompt_tokens": "integer", "completion_tokens": "integer", "total_tokens": "integer" }
+  },
+  "error_classes": {
+    "transient": "resending may work (upstream 5xx / 429 / connection dropped / provider client gave no reply)",
+    "permanent": "resending will not help (bad config, wrong usage, the request itself is bad, or the adapter judged a rerun pointless): ③ does not retry, stops at once and reports"
+  },
+  "rules": [
+    "one event = one transaction: either the whole event is stored or nothing is",
+    "payloads over 1 MB go to event_blobs in full; the event keeps a _blob_ref",
+    "error and user_note are not sent to the model (assemble filters them)",
+    "whether a thinking block is sent back depends only on provider, not model; each provider client has its own rules",
+    "usage is an optional reading (on assistant_message): with prompt_tokens the observer uses it as the exact anchor for context use; those that cannot get it (black-box adapters) may report only completion/total, and the observer falls back to estimating by characters",
+    "events have only these five types; adding a type = changing this file + all three parts follow"
+  ]
+}

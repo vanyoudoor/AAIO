@@ -1,0 +1,17 @@
+# This adapter's manifest — the format is explained in adapters/INTERFACE.md §6 ①.
+#
+# pi is a **black-box adapter**: sessions, model and tools all belong to pi-coding-agent (`pi -p --mode json`).
+#   · only one run.py goes into the instance;
+#   · the machine needs the `pi` command (requires); model and login follow pi's own configuration.
+#     When the block's `command` points at another entry (a wrapper script, a container), this warning can be ignored. See adapters/pi/README.md.
+
+name = "pi"
+
+requires = ["pi"]
+
+config_keys = ["model", "thinking", "command", "extra_args", "session_dir"]
+
+[[copy]]
+from = ""
+to = "adapter"
+files = ["run.py"]

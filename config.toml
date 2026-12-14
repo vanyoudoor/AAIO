@@ -1,0 +1,45 @@
+# Global CLI settings. init.py copies this template once. Edit <global dir>/config.toml
+# after installation; rerunning init.py leaves your settings in place.
+#
+# Each instance records a block name in .aaio/local/config. Choose a block with
+# recruit.py --config 1 (for config1) or inherit one from the parent. When selecting
+# automatically, recruit.py uses the first block tagged for that adapter or untagged.
+# An explicit block tagged for another adapter is rejected.
+#
+# Optional in every block: turn_timeout_minutes (default 60; decimals allowed).
+# The runtime enforces this time limit on a single CLI turn.
+
+# pi (default). See adapters/pi/README.md.
+[config1]
+adapter = "pi"
+model = ""                 # empty = pi's default model; "provider/id" to choose one
+thinking = ""              # empty = pi's default; off / minimal / low / medium / high / xhigh / max
+# command = "pi"           # this is the default; set it for a wrapper script (container, local model server)
+# extra_args = []          # extra arguments (inserted before the wake text)
+
+# The Claude Code adapter (adapter = "claude"): model, account and permission mode are claude's own.
+# Leave config_dir empty to use the CLI default.
+#
+# [config3]
+# adapter = "claude"
+# model = ""
+# permission_mode = "bypassPermissions"
+# config_dir = ""
+
+# OpenAI Codex CLI. See adapters/codex/README.md.
+# [config4]
+# adapter = "codex"
+# model = ""                 # empty = use codex's config
+# sandbox = ""               # empty = danger-full-access; "bypass" = skip sandbox and approvals entirely
+# reasoning_effort = ""
+# codex_home = ""            # empty = use the CLI default
+# quota_home = ""            # dir of the read-only quota records; defaults to CODEX_HOME, set only when a wrapper uses another dir
+
+# Google Antigravity CLI (experimental). See adapters/agy/README.md.
+# [config6]
+# adapter = "agy"
+# model = ""                 # empty = agy's default; `agy models` lists the options
+# effort = ""                # low / medium / high / xhigh / max
+# mode = ""                  # accept-edits / auto / plan
+# permissions = ""           # empty = --dangerously-skip-permissions; "ask" = omit it
+# sandbox = false
