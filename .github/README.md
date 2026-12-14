@@ -12,11 +12,22 @@ Track everyone’s progress in the **observer**.
 - **Instance.** Each workspace keeps its notes, inbox and history in `.aaio/`. A manager can send tasks to workers and collect their replies. Scripts and CI can send tasks by writing files to the same inboxes.
 - **Observer.** Open the web UI to inspect commands, send a follow-up or stop a run. Instances can exchange messages and wake each other even when the observer server is off.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/images/architecture-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/images/architecture.png">
+  <img alt="Three loose parts connected only by disk files and an event contract: Adapter plugs in coding CLIs, Instance holds workspace notes, inbox/outbox and logs in .aaio/, and optional Observer provides a local web UI." src="../docs/images/architecture.png">
+</picture>
+
 [Quickstart](#quickstart) · [Using the observer](#using-the-observer) · [Technical reference](../README.md) · [Deployment guide](../DEPLOY.md)
 
 ## How a message wakes an instance
 
-**Sending a message puts a file in an inbox. It doesn’t start a model.** Suppose the `release` manager asks its `docs` worker to fix two broken links. With Watch running, here’s how the task reaches `docs`.
+**Sending a message puts a file in `.aaio/inbox/` — it doesn’t start a model.** One `watch.py` scans enabled registries and wakes only instances with unread work, a positive budget, and a free concurrency slot.
+
+<details>
+<summary><strong>See the 4-step wake flow and message format</strong></summary>
+
+Suppose the `release` manager asks its `docs` worker to fix two broken links. With Watch running, here’s how the task reaches `docs`:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/images/message-wake-dark.png">
@@ -31,10 +42,7 @@ Track everyone’s progress in the **observer**.
 
 **Delivered but not running?** Check [Watch and the recipient’s group switch](../docs/observer.md#start-and-select). **Root** controls `release` itself; the switch on the `release` row controls `docs`. Messages wait while their switch is off. A message with `budget: 0` is just a note and never triggers a wake on its own.
 
-<details>
-<summary>What does the message file look like?</summary>
-
-In the `release` workspace, the instance writes `.aaio/outbox/fix-links.md`:
+**Message file example** (`release/.aaio/outbox/fix-links.md`):
 
 ```text
 to: docs
