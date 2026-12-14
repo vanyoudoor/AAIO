@@ -101,7 +101,7 @@ recruit.py --remove ~/work/my-project/w1                              # deregist
 
 ## 3. Choosing an adapter and config block (optional)
 
-Define reusable CLI and model blocks in one global `<global dir>/config.toml`, and switch an instance between them without moving its workspace (the new CLI starts a fresh conversation; see [Section 9](#9-switching-adapter-or-config-block-in-place)). Instances have **no** `config.toml` of their own: their adapter and config block are stored in `local/adapter` and `local/config` (empty or missing `local/config` falls back to the first block in `<global dir>/config.toml`).
+Put your CLI and model presets in one global `<global dir>/config.toml`, and swap an instance to another CLI or model at any time without starting over (see [Section 9](#9-switching-adapter-or-config-block-in-place)). Instances have **no** `config.toml` of their own: their adapter and config block are stored in `local/adapter` and `local/config` (empty or missing `local/config` falls back to the first block in `<global dir>/config.toml`).
 
 Pass `--adapter <name>` and/or `--config <block>` to `recruit.py` (`--config 3` and `--config config3` are equivalent). `recruit.py` validates immediately: a missing block or a block tagged for another adapter fails on the spot. Without `--config`, a top-level manager picks the first block tagged for its adapter (or an untagged block); workers and sub-managers inherit their parent's adapter and block by default.
 

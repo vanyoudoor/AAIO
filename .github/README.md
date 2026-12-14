@@ -8,9 +8,9 @@ Track everyone’s progress in the **observer**.
 
 ## Three loose parts
 
-- **Adapter.** Use Claude Code, Codex, `pi`, or experimental Antigravity, or [write an adapter](../adapters/INTERFACE.md) for another CLI. Switch agents without moving the workspace. The new CLI starts its own conversation.
-- **Instance.** Each workspace keeps its notes, inbox and history in `.aaio/`. A manager can send tasks to workers and collect their replies. Scripts and CI can send tasks by writing files to the same inboxes.
-- **Observer.** Open the web UI to inspect commands, send a follow-up or stop a run. Instances can exchange messages and wake each other even when the observer server is off.
+- **Adapter.** Plug in Claude Code, Codex, `pi`, or experimental Antigravity, or [write an adapter](../adapters/INTERFACE.md) for another CLI. Swap the agent behind an instance at any time and keep working on the same project.
+- **Instance.** Each workspace keeps its notes, inbox, and history in `.aaio/`. A manager can send tasks to workers and collect their replies. Scripts and CI can send tasks by writing files to the same inboxes.
+- **Observer.** Open the web UI to inspect commands, send a follow-up, or stop a run. Instances can exchange messages and wake each other even when the observer server is off.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/images/architecture-dark.png">
@@ -22,7 +22,7 @@ Track everyone’s progress in the **observer**.
 
 ## How a message wakes an instance
 
-**Sending a message puts a file in `.aaio/inbox/` — it doesn’t start a model.** One `watch.py` scans enabled registries and wakes only instances with unread work, a positive budget, and a free concurrency slot.
+**Sending a message only writes a file to `.aaio/inbox/`. It doesn’t start a model.** A background watcher (`watch.py`) checks enabled groups and wakes an instance only when it has unread work, remaining message budget, and a free worker slot.
 
 <details>
 <summary><strong>See the 4-step wake flow and message format</strong></summary>
@@ -58,7 +58,7 @@ Delivery adds the sender and remaining budget. The recipient reads the file in i
 ## Quickstart
 
 > [!WARNING]
-> **Trusted local use only.** Agents run shell commands, edit files, and use API credits or subscription quota without asking. A workspace is **not** a sandbox — start in an empty folder and use a separate account or container for untrusted work. The observer has no login: keep it on `127.0.0.1` and reach it remotely over SSH (see [Best practices](#best-practices)). Keep each agent's `.aaio/` folder out of Git.
+> **Trusted local use only.** Agents run shell commands, edit files, and use API credits or subscription quota without asking. A workspace is **not** a sandbox: start in an empty folder, and use a separate account or container for untrusted work. The observer has no login, so keep it on `127.0.0.1` and reach it remotely over SSH (see [Best practices](#best-practices)). Keep each instance’s `.aaio/` folder out of Git.
 
 Requires **Linux, WSL, or macOS** and **Python 3.11+**. The project is in testing; start in a new, empty workspace. Choose the path that fits you:
 
@@ -87,7 +87,7 @@ On GitHub, choose **Code → Download ZIP** and extract it to a folder you plan 
 python3 setup.py
 ```
 
-The wizard checks Python and offers to install the lightweight `pi` CLI with npm (Node.js 22.19.0+). Choose a provider, enter your API key, and accept the suggested model or pick another. The wizard sends a small test request, saves the model block in `~/.aaio-home/config.toml`, creates `~/aaio-demo`, starts the watcher and observer, and opens the UI.
+The wizard checks Python and offers to install the `pi` CLI with npm (requires Node.js 22.19.0+). Choose a provider, enter your API key, and accept the suggested model or pick another. The wizard sends a small test request, saves the model block in `~/.aaio-home/config.toml`, creates `~/aaio-demo`, starts the watcher and observer, and opens the UI.
 
 **Your first message:**
 
@@ -97,7 +97,7 @@ What can you do, and how do I add a second instance?
 
 ### 3. Manual setup with an existing coding CLI
 
-Sign in to your coding CLI first — using an API key, a local model, or an eligible subscription plan, whatever the CLI and its terms allow. From the repository root, initialize the global directory (`~/.aaio-home` by default):
+Sign in to your coding CLI first using an API key, a local model, or an eligible subscription plan (whatever the CLI and its terms allow). From the repository root, initialize the global directory (`~/.aaio-home` by default):
 
 ```bash
 python3 instance/init.py &&
@@ -114,12 +114,12 @@ watch.py --daemon &&
 serve.py
 ```
 
-Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI. Closing your browser stops neither the observer nor the instances. Run `watch.py --stop` to pause new runs across the whole installation while active turns finish.
+Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI. Closing your browser tab won’t stop the observer or your instances. Run `watch.py --stop` to pause new runs across the whole installation while active turns finish.
 
 <details>
 <summary>What does <code>~/.aaio-home/config.toml</code> look like?</summary>
 
-All CLI and model presets live in one global file — instances only store a block name, so you can share settings across instances and switch blocks in place from the observer or with `recruit.py --switch`.
+All CLI and model presets live in one global file. Each instance only stores a block name, so you can share settings across instances and switch an instance’s CLI or model at any time from the observer or with `recruit.py --switch`.
 
 ```toml
 [config1]
@@ -141,7 +141,7 @@ See the full template in [`config.toml`](../config.toml) and all per-adapter opt
 
 </details>
 
-For custom paths, switching CLIs or blocks in place, adding workers, or uninstalling, see the [Deployment guide](../DEPLOY.md).
+For custom paths, switching an instance’s CLI or model, adding workers, or uninstalling, see the [Deployment guide](../DEPLOY.md).
 
 ## Using the observer
 
@@ -153,12 +153,12 @@ For custom paths, switching CLIs or blocks in place, adding workers, or uninstal
   <img alt="The observer showing the instance tree on the left, an expanded build report and delegated task in the center, and a pending follow-up message above the composer" src="../docs/images/observer.png">
 </picture>
 
-*One screen, three things to check: who has work waiting (left), what a command returned (center), and whether your follow-up has been read (bottom). Shown with synthetic data.*
+*The observer UI (synthetic data): instance tree on the left, live tool output in the center, and a pending follow-up at the bottom.*
 
 - **Select an instance** in the sidebar tree to view its conversation and inbox. On a phone, tap the people icon at the top left to open the tree.
 - **Inspect a run.** Expand **Wake** to see the messages that started it, and expand any tool call to inspect the command and its output.
 - **Follow a message.** New messages start as **Unread**. Once the instance reads a message, it stays in the inbox as **Read** until the run finishes normally, then moves to the archive.
-- **Step in.** Send a follow-up, attach files, switch `config.toml` blocks, or stop the current run from the composer. The folder icon in the top bar opens files instances have shared with you.
+- **Step in.** From the message bar at the bottom, send a follow-up, attach files, switch `config.toml` blocks, or stop the current run. The folder icon in the top bar opens files instances have shared with you.
 
 <details>
 <summary>View the observer on a phone</summary>
@@ -184,8 +184,8 @@ manager                     (agy-neon      · talks to users and delegates work)
 │   └── frontend assistant  (claude-sonnet · builds and tests UI components)
 ├── backend                 (codex-astra   · designs APIs and implements services)
 │   └── backend assistant   (codex-sol     · reproduces bugs and adds regression tests)
-├── trial user              (pi-deepseek   · tries a fresh install and checks the docs)
-├── trial user              (pi-qwen-local · tests workflows with a local model)
+├── trial user 1            (pi-deepseek   · tries a fresh install and checks the docs)
+├── trial user 2            (pi-qwen-local · tests workflows with a local model)
 └── compute manager         (codex-sol     · queues long jobs and returns results)
 ```
 
@@ -204,42 +204,40 @@ manager                     (agy-neon      · talks to users and delegates work)
 
 Start every document with a short header that says what it records and how to add to it. A new session then knows how to use the file without being told.
 
-**Contain risky instances.** Use a separate account or container with limited permissions and mounts. Leave **Jobs** off for untrusted work: built-in jobs run on the observer host, outside the CLI sandbox.
+**Contain risky instances.** Use a separate account or container with limited permissions and mounts. Leave the observer’s optional **Jobs** runner off for untrusted work: background jobs run on the host machine, outside the CLI sandbox.
 
 ## Notes and FAQ
 
 <details>
 <summary><strong>Which CLIs can I use?</strong></summary>
 
-Claude Code, Codex, `pi`, and experimental Antigravity are supported out of the box. AAIO ships adapters, not the CLIs themselves. Define reusable CLI and model blocks in one global [`config.toml`](../config.toml) (`~/.aaio-home/config.toml`), and switch an instance between them without moving its workspace (the new CLI starts a fresh conversation). To add another CLI, see [adapters/INTERFACE.md](../adapters/INTERFACE.md).
+Claude Code, Codex, `pi`, and experimental Antigravity are supported out of the box. AAIO ships adapters, not the CLIs themselves. Put your CLI and model presets in one global [`config.toml`](../config.toml) (`~/.aaio-home/config.toml`), and swap an instance to another CLI or model at any time without starting over. To add another CLI, see [adapters/INTERFACE.md](../adapters/INTERFACE.md).
 
 </details>
 
 <details>
 <summary><strong>Can I use a subscription plan, API keys, or local models?</strong></summary>
 
-AAIO never reads, stores, or proxies your sign-in — it runs each unmodified coding CLI through its own non-interactive command (`claude -p`, `codex exec`, `agy -p`, `pi -p`) using whatever login that CLI uses (API key, local model, or subscription). For `claude`, `codex`, and `agy`, the observer also displays usage windows and pauses automatically when a rate limit is hit.
+AAIO never reads, stores, or proxies your sign-in. It runs each unmodified coding CLI through its own non-interactive command (`claude -p`, `codex exec`, `agy -p`, `pi -p`) using whatever login that CLI already has (API key, local model, or subscription). For `claude`, `codex`, and `agy`, the observer also displays usage windows and pauses automatically when a rate limit is hit.
 
-**Check your provider’s terms first:** policies on using consumer or team subscriptions for headless, automated, or third-party-orchestrated runs vary by vendor and change over time, and providers generally restrict reusing subscription logins inside third-party CLIs or proxies. Use API keys or local models wherever your provider requires them for unattended workflows.
+**Check your provider’s terms first:** policies on using consumer or team subscriptions for automated or headless CLI runs vary by vendor and change over time, and providers generally restrict reusing subscription logins inside third-party CLIs or proxies. Use API keys or local models wherever your provider requires them for unattended workflows.
 
 </details>
 
 <details>
 <summary><strong>Can I use skills, MCP servers, hooks, or <code>CLAUDE.md</code> / <code>AGENTS.md</code>?</strong></summary>
 
-Yes — in two ways:
+Yes, in two ways:
 
 - **Through your CLI as usual.** AAIO runs the real CLI inside the instance’s workspace directory, so that CLI’s own skills, MCP servers, hooks, and instruction files (`CLAUDE.md`, `AGENTS.md`, etc.) keep working. You can also vary flags or profiles per block in `~/.aaio-home/config.toml` (`extra_args`, `config_dir`, `codex_home`, `profile`, or a wrapper `command`).
-- **In instance documents.** You can also write reusable procedures or skills as Markdown files in `.aaio/` and list them in `IDENTITY.md` section 3. Document-based skills are tool-agnostic and survive switching an instance from one CLI to another.
+- **In instance documents.** You can also write reusable procedures or skills as Markdown files in `.aaio/` and list them in `IDENTITY.md` (its personal notes section). Because they are plain files in the workspace, they still work if you switch CLIs.
 
 </details>
 
 <details>
 <summary><strong>How does AAIO prevent runaway loops or burning through quota?</strong></summary>
 
-Several built-in guardrails bound unattended runs:
-
-- **Message budget.** Every message carries a `budget` (default `1` if omitted); each message an instance sends spends `1` from its balance. A `budget: 0` message is still delivered as a note, but never wakes a turn on its own.
+- **Message budget.** Every message carries a `budget` (default `1` if omitted), and each message an instance sends spends `1` from its balance. A `budget: 0` message is still delivered as a note, but never wakes a turn on its own.
 - **Turn timeout.** Each turn has a hard time limit (`turn_timeout_minutes`, default `60` in `config.toml`). On timeout, the runtime terminates the subprocess tree (via a Linux PID namespace when `unshare` is available).
 - **Concurrency slots.** The global `slots/` directory caps how many instances run at once, and reserves the last free slot so one busy group cannot starve others.
 - **Immediate stop.** Stop a single instance from the observer, pause new wakes with `watch.py --stop`, or halt all active turns with `watch.py --stop-all`.
@@ -249,9 +247,9 @@ Several built-in guardrails bound unattended runs:
 <details>
 <summary><strong>Why don’t unattended turns stall on approval prompts? Can I tighten permissions?</strong></summary>
 
-Interactive approval prompts would block headless turns indefinitely, so the default template blocks in [`config.toml`](../config.toml) configure unattended execution (for example `permission_mode = "bypassPermissions"` for `claude`, `danger-full-access` for `codex`, and skipping permission prompts for `agy`; `pi` has no built-in approval prompt).
+Interactive approval prompts would block headless turns indefinitely, so the default template blocks in [`config.toml`](../config.toml) skip interactive prompts (for example `permission_mode = "bypassPermissions"` for `claude`, `danger-full-access` for `codex`, and skipping permission prompts for `agy`; `pi` has no built-in approval prompt).
 
-You can tighten settings per block in `~/.aaio-home/config.toml` — such as `sandbox = "workspace-write"` or `"read-only"` for `codex`, `sandbox = true` for `agy`, or a wrapper `command` that runs the CLI inside a container. For untrusted work, always use a separate OS account or container.
+You can tighten settings per block in `~/.aaio-home/config.toml`, such as `sandbox = "workspace-write"` or `"read-only"` for `codex`, `sandbox = true` for `agy`, or a wrapper `command` that runs the CLI inside a container. For untrusted work, always use a separate OS account or container.
 
 </details>
 
@@ -272,7 +270,7 @@ Files work with every tool, survive restarts, and are easy to inspect, back up, 
 <details>
 <summary><strong>Do I need the observer?</strong></summary>
 
-No. Regular messaging, waking, and turns run without it — you can drop message files into `.aaio/inbox/` and manage instances from the command line. To allow built-in background jobs, explicitly enable **Jobs** in the observer. Turning **Jobs** off or stopping `serve.py` interrupts those jobs. Closing a browser tab does not.
+No. Regular messaging, waking, and turns run without it: you can drop message files into `.aaio/inbox/` and manage instances from the command line. To allow built-in background jobs, explicitly enable **Jobs** in the observer. Turning **Jobs** off or stopping `serve.py` interrupts those jobs; closing a browser tab does not.
 
 </details>
 
@@ -293,7 +291,7 @@ AAIO itself is free; you pay whatever your chosen CLI’s API provider or eligib
 <details>
 <summary><strong>Does it work on Windows?</strong></summary>
 
-Not on native Windows — AAIO relies on POSIX process management, file locks, signals, and a named pipe (`watch.fifo`). On Windows, run it inside **WSL** and keep the global directory (`~/.aaio-home`) on the Linux filesystem rather than a `/mnt/c` Windows mount.
+Not on native Windows. AAIO relies on POSIX process management, file locks, signals, and a named pipe (`watch.fifo`). On Windows, run it inside **WSL** and keep the global directory (`~/.aaio-home`) on the Linux filesystem rather than a `/mnt/c` Windows mount.
 
 </details>
 
