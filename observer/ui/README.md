@@ -1,5 +1,7 @@
 # Observer web UI (`observer/ui/`)
 
+[Numbered screenshot and user guide](../../docs/observer.md)
+
 The browser front end for AAIO's **observing and operating** layer. It follows the HTTP contract in [`../PROTOCOL.md`](../PROTOCOL.md): **one self-contained HTML file with inline CSS/JS, no frontend framework, no direct disk reads, and no duplicated state computation**.
 
 | File | Purpose |
@@ -31,7 +33,7 @@ Once `init.py` installs entries into `--bin`, you can run `serve.py` directly. O
 |---|---|
 | `GET /api/tree` | Left-column **Instances** list, status dots, active **Jobs** badges, attention flags, and **Files** counter (polled every second) |
 | `GET /api/instance/<name>/events?after=<seq>` | Incremental event stream (clears and redraws when `session` changes) |
-| `GET /api/instance/<name>/preview` | Unsaved live output below the event stream (`Generating · live`, `Main reply · waiting for Claude`, `Tool running · live`) |
+| `GET /api/instance/<name>/preview` | Unsaved live output below the event stream (`Generating · live`, `Tool running · live`) |
 | `GET /api/instance/<name>/inbox` | Lower-left inbox panel and the `Sent · Unread` strip |
 | `GET /api/instance/<name>/context` | `context` button value and hover breakdown |
 | `GET /api/instance/<name>/file?name=<file name>` | Full original message (with headers intact) in the file overlay |
@@ -81,7 +83,7 @@ Once `init.py` installs entries into `--bin`, you can run `serve.py` directly. O
 - **File overlay**: clicking any file pill in a wake or any item in the inbox panel fetches `/api/instance/<name>/file` and displays the **full original** (headers included) in a scrollable dialog. Clicking an image in **Files** or attachments opens the image viewer with zoom (`-` / `100%` / `+` / `Fit` / `1:1`), drag pan, and minimap. Close with `×`, `Esc`, or clicking the mask outside.
 - **Sent · Unread strip**: below the event stream, shows only messages sent via the observer (`kind: user`, `state: unread`) plus optimistic echoes right after `send`. Disappears automatically once read evidence exists or the file is archived. Peer, backlog, and error messages are not duplicated here.
 - **Inbox panel** (lower half of the **Instances** sidebar): lists every file currently on disk in `inbox/`, showing header `inbox (N) · archived M` (or `Inbox is empty.`). Each item has an `Unread` / `Read` button that opens the `Message` dialog (`Delete`, `Mark read`, `Cancel`); clicking the item itself opens the full-text overlay.
-- **Live preview**: shown beneath the unread strip with a dashed border whenever `/preview` returns a non-null `kind` (`Generating · live`, `Main reply · waiting for Claude`, or `Tool running · live`), and hidden automatically once committed to the event log.
+- **Live preview**: shown beneath the unread strip with a dashed border whenever `/preview` returns a non-null `kind` (`Generating · live` or `Tool running · live`), and hidden automatically once committed to the event log.
 - **Composer and bottom button row**:
   - Text area: `Enter` inserts a newline, `Ctrl+Enter` / `⌘+Enter` sends (IME-safe). On failure, shows the error toast and preserves the text.
   - Info buttons (up to 5: `<N>m ago`, `tokens`, `context`, `session` [hidden on ≤350px screens], and active `config` block): click `tokens` for usage & quota, click `context` (with confirmation) to run `ops.py fresh` for the next wake, click `config` to switch config blocks via `POST /switch`. Hovering shows activity TTL countdown, context breakdown, full session ID, and workspace path.

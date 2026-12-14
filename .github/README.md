@@ -6,7 +6,7 @@
 
 Give each coding agent an instance: a workspace with notes and an inbox. Send a task, close your browser, and come back to see which commands ran, who picked up the next step, and what still needs your attention. Switch coding tools without moving the work.
 
-[Quickstart](#quickstart) · [Three loose parts](#three-loose-parts) · [Set up with an AI assistant](../docs/agent-setup.md) · [Deployment guide](../DEPLOY.md)
+[Quickstart](#quickstart) · [Observer guide](../docs/observer.md) · [Three loose parts](#three-loose-parts) · [Set up with an AI assistant](../docs/agent-setup.md) · [Deployment guide](../DEPLOY.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/images/observer-dark.png">
@@ -66,6 +66,8 @@ Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI.
 For Claude Code, Codex, experimental Antigravity, custom paths, switching CLIs, or uninstalling, see the [Deployment guide](../DEPLOY.md).
 
 ## Using the observer
+
+**Check Watch first.** If the sidebar shows **▶ Watch**, click it to start automatic wakes. If it shows **Ⅱ Watch**, the watcher is already running. [See all 25 controls on one numbered screenshot](../docs/observer.md).
 
 - **Select an instance** in the sidebar tree to view its conversation and inbox. On a phone, tap the people icon at the top left to open the tree.
 - **Inspect a run.** Expand **Wake** to see the messages that started it, and expand any tool call to inspect the command and its output.
