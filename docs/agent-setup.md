@@ -1,13 +1,13 @@
 # Set up AAIO with a coding assistant
 
-This guide is for the assistant. AAIO is not a model or a coding CLI itself — it gives an existing coding CLI (`pi`, Claude Code, Codex, or experimental Antigravity) a long-lived **instance** (a workspace folder plus `.aaio/` for identity, inbox/outbox, notes, and logs), connects its CLI through a runtime, and lets the user monitor and message it in the local **observer** web UI.
+This guide is for the assistant. AAIO is not a model or a coding CLI itself — it gives an existing coding CLI (Claude Code, Codex, `pi`, or experimental Antigravity) a long-lived **instance** (a workspace folder plus `.aaio/` for identity, inbox/outbox, notes, and logs), connects its CLI through a runtime, and lets the user monitor and message it in the local **observer** web UI.
 
 The goal is **one working instance that answers one message**, not a running team. Work in stages and show the user where you stop.
 
 ## 1. Agree on the plan
 
 - Confirm the target machine (Linux, WSL, or macOS), a persistent checkout or extracted ZIP location, and a **new, empty workspace** outside the checkout. The folder name becomes the instance's name. Use `~/aaio-demo` for the examples below.
-- Ask which installed coding CLI and model to use: `pi` (default), Claude Code (`claude`), Codex (`codex`), or experimental Antigravity (`agy`). Explain that unattended turns can spend API credits and execute commands with the user's privileges. A workspace is **not** a sandbox; recommend a disposable account or container for untrusted tasks.
+- Ask which installed coding CLI and model to use: Claude Code (`claude`), Codex (`codex`), `pi`, or experimental Antigravity (`agy`) — using that CLI's own login (API key, local model, or eligible subscription). Explain that unattended turns can use API credits or subscription quota and execute commands with the user's privileges. A workspace is **not** a sandbox; recommend a disposable account or container for untrusted tasks.
 - Get explicit permission before cloning, installing software, editing files, starting services, or sending a paid request. Never use `sudo` by default. Have the user complete any interactive CLI sign-in themselves.
 - Check for an existing installation: inspect `AAIO_HOME`, the checkout's `.aaio-home-path` pointer, `~/.aaio-home`, conflicting command names in `~/.local/bin` (`init.py`, `recruit.py`, `watch.py`, `uninstall.py`, `observer.py`, `serve.py`), and any listener on port `8765`. If any are present, **end this turn before installing**. Report the conflict and ask whether to reuse or isolate. Even a different `--bin`, `--home` or `--port` needs separate approval; general installation permission does not cover it. **Starting `watch.py` can wake every enabled instance in that registry.** Do not restart an existing service or alter other instances' settings.
 

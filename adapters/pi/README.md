@@ -2,7 +2,7 @@
 
 A black-box adapter following the same model as `adapters/claude/` and `adapters/codex/`: `instance/runtime/run.py` invokes `adapters/pi/run.py` once per turn, which launches `pi -p --mode json`, translates pi's JSONL stream line by line into contract events, and finishes with a `result` line. Sessions, models, and tools are all managed by `pi`.
 
-This is the default adapter in AAIO and uses the official **pi** CLI. Install it separately with `npm install -g @earendil-works/pi-coding-agent` (Node.js 22.19.0+ for pi 1.10.0; see [`DEPLOY.md`](../../DEPLOY.md) for CLI setup notes). No wrapper script is required. With `model = ""`, `pi` uses its own configured default. To pin a provider and model, set `model = "provider/model-id"` (run `pi --list-models` to inspect options; do not pass `--provider` alone).
+This adapter connects the official **pi** CLI to AAIO. Install it separately with `npm install -g @earendil-works/pi-coding-agent` (Node.js 22.19.0+ for pi 1.10.0; see [`DEPLOY.md`](../../DEPLOY.md) for CLI setup notes). No wrapper script is required. With `model = ""`, `pi` uses its own configured default. To pin a provider and model, set `model = "provider/model-id"` (run `pi --list-models` to inspect options; do not pass `--provider` alone).
 
 ## How `pi` is invoked
 

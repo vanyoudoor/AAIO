@@ -10,7 +10,7 @@ The agent is the external CLI. AAIO supplies three parts:
 
 | Directory | Role |
 |---|---|
-| `adapters/<name>/` | One adapter per coding CLI (`pi` by default; also `claude`, `codex`, and experimental `agy`): gets the wake text on stdin, runs one CLI turn, and streams contract events. `adapters/INTERFACE.md` and `adapters/contract/` define what an adapter must do. |
+| `adapters/<name>/` | One adapter per coding CLI (`claude`, `codex`, `pi`, and experimental `agy`): gets the wake text on stdin, runs one CLI turn, and streams contract events. `adapters/INTERFACE.md` and `adapters/contract/` define what an adapter must do. |
 | `instance/` | Instance management: initializes the global directory, recruits/upgrades/switches/removes instances, manages registries and concurrency locks, and runs the watcher (`watch.py`). `instance/runtime/` holds what is deployed into every instance: per-tick wake decision and turn orchestration (`run.py`), SQLite logging and event validation, `outbox/` delivery, read evidence, budgets, `ops.py`, `roster.py`, `jobs_client.py`, and the identity templates |
 | `observer/` | Local web UI (`serve.py`, which also hosts the optional **Jobs** executor in `jobs.py`) and HTTP backend (`observer.py`); reads disk state, writes user messages into `inbox/`, and runs user-triggered controls (`watch.py`, `registry.py`, `ops.py`, `recruit.py`) |
 
@@ -22,7 +22,7 @@ The layers stay loosely coupled through disk state and [`adapters/contract/event
 
 ## Before the first run
 
-- **Trusted local use only.** This is an automation tool for a single user on a trusted machine. Instances can run shell commands and modify files with your permissions, and model requests may call paid external APIs. Start in a separate user account or container with an empty or throwaway workspace, and do not expose files an instance does not need.
+- **Trusted local use only.** This is an automation tool for a single user on a trusted machine. Instances can run shell commands and modify files with your permissions, and model requests may use API credits or subscription quota. Start in a separate user account or container with an empty or throwaway workspace, and do not expose files an instance does not need.
 - **Unattended execution and no filesystem sandbox.** By default, `pi` has no command approval prompt, and the default unattended configurations for `claude`, `codex`, and `agy` skip approvals or allow broad write access. On Linux, PID namespaces (`unshare`) are used to reap subprocesses cleanly on timeout or interruption — **not** to isolate files.
 - **Observer has no authentication.** The observer binds only to `127.0.0.1` with no login. Never expose it directly to a public network; reach it remotely over an SSH tunnel.
 - **Keep state out of Git.** Install into a dedicated empty global directory. Never commit the global directory, any instance's `.aaio/` folder (which holds keys, messages, logs, and runtime state), or the repo-root `.aaio-home-path` pointer. **Before recruiting inside an existing Git repository, add `.aaio/` to that repository's `.gitignore` first.** See [Deployment guide](DEPLOY.md).
@@ -61,9 +61,9 @@ Key points:
 - **Self-contained instances.** An instance's workspace is `<path>`, while its runtime files (scripts, inbox/outbox, notes, logs, and pointers) live in `<path>/.aaio/`. Normal messaging, waking, and turns run without the observer (optional background **Jobs** hosted by `serve.py` are the only exception).
 - **Centralized adapter settings.** Model and CLI call settings live only in `<global dir>/config.toml` (copied once from the repo-root [`config.toml`](config.toml) template by `init.py`). They are never copied into instance directories or logs. See [`DEPLOY.md`](DEPLOY.md#1-install-the-global-directory-once) for full installation and configuration details.
 - **External dependencies.** Requires Python >= 3.11 (`tomllib`) plus whichever coding CLI you choose:
-  - `pi` (default adapter): `pi-coding-agent` (`npm install -g @earendil-works/pi-coding-agent`, Node.js 22.19.0+; a config block can also point `command` at a wrapper script).
   - `claude`: Claude Code (`npm install -g @anthropic-ai/claude-code`).
   - `codex`: OpenAI Codex CLI (`npm install -g @openai/codex`).
+  - `pi`: `pi-coding-agent` (`npm install -g @earendil-works/pi-coding-agent`, Node.js 22.19.0+; a config block can also point `command` at a wrapper script).
   - `agy`: Google Antigravity CLI (experimental).
   `init.py` only checks and reports missing dependencies; **nothing is installed automatically** (only the interactive `setup.py` wizard offers to install `pi`).
 - **Installed entries.** `init.py` writes six wrappers (`init.py`, `recruit.py`, `uninstall.py`, `watch.py`, `observer.py`, `serve.py`) into `--bin` (default `~/.local/bin`), each running through `<global dir>/bin/python`.

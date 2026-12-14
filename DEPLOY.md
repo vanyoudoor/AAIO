@@ -10,9 +10,9 @@ A step-by-step walkthrough you can follow directly. In the commands below, `recr
 - **OS:** Linux (including WSL) or macOS. On Linux, `unshare` (from `util-linux`) wraps each adapter turn in a PID namespace so interrupting or timing out a turn reaps the entire subprocess tree; without it (or on macOS), the adapter starts directly and cleanup falls back to best-effort process-tree termination. On WSL, keep the global directory on the Linux filesystem rather than a Windows mount, because `watch.fifo` requires a Linux filesystem.
 - **Python 3.11+** (for the stdlib `tomllib`).
 - **At least one coding CLI** (installed separately; AAIO provides the adapters, not the CLIs):
-  - `pi` (default adapter): `npm install -g @earendil-works/pi-coding-agent` (Node.js 22.19.0+)
   - `claude`: `npm install -g @anthropic-ai/claude-code`
   - `codex`: `npm install -g @openai/codex`
+  - `pi`: `npm install -g @earendil-works/pi-coding-agent` (Node.js 22.19.0+)
   - `agy`: Google Antigravity CLI (experimental)
 
 ---
@@ -60,7 +60,7 @@ model = ""                 # empty = pi's default model; "provider/id" to choose
 thinking = ""
 ```
 
-Credentials never enter any AAIO file: each coding CLI uses its own login and credential store (for `pi`, `/login` inside `pi`, stored in `pi`'s own config directory; likewise for `codex`, `claude`, and `agy`). This is the only place in the docs that describes where CLI credentials live.
+Whether you sign in with an API key, a local model, or a subscription plan (subject to your provider’s terms for automated CLI runs) is up to that coding CLI. Credentials never enter any AAIO file: each coding CLI uses its own login and credential store (for `pi`, `/login` inside `pi`, stored in `pi`'s own config directory; likewise for `codex`, `claude`, and `agy`). This is the only place in the docs that describes where CLI credentials live.
 
 > To add more setups (`[config2]`, `[config3]`, …), uncomment or add blocks in `<global dir>/config.toml` using the examples in the repo-root [`config.toml`](config.toml); see Section 3 below.
 
@@ -101,7 +101,7 @@ recruit.py --remove ~/work/my-project/w1                              # deregist
 
 ## 3. Choosing an adapter and config block (optional)
 
-Instances have **no** `config.toml` of their own. Their adapter and global config block are stored in `local/adapter` and `local/config` (empty or missing `local/config` falls back to the first block in `<global dir>/config.toml`).
+Define reusable CLI and model blocks in one global `<global dir>/config.toml`, and switch an instance between them without moving its workspace (the new CLI starts a fresh conversation; see [Section 9](#9-switching-adapter-or-config-block-in-place)). Instances have **no** `config.toml` of their own: their adapter and config block are stored in `local/adapter` and `local/config` (empty or missing `local/config` falls back to the first block in `<global dir>/config.toml`).
 
 Pass `--adapter <name>` and/or `--config <block>` to `recruit.py` (`--config 3` and `--config config3` are equivalent). `recruit.py` validates immediately: a missing block or a block tagged for another adapter fails on the spot. Without `--config`, a top-level manager picks the first block tagged for its adapter (or an untagged block); workers and sub-managers inherit their parent's adapter and block by default.
 
@@ -109,9 +109,9 @@ To change model or CLI flags, edit the corresponding block in `<global dir>/conf
 
 | Adapter | Coding CLI | Block keys | Tag |
 |---|---|---|---|
-| `pi` (default) | `pi` (`@earendil-works/pi-coding-agent`) | `model` (empty = CLI default, or `"provider/id"`), `thinking`, `command`, `extra_args`, `session_dir` | `adapter = "pi"` |
 | `claude` | `claude` (`@anthropic-ai/claude-code`) | `model`, `permission_mode` (default `bypassPermissions`), `config_dir` (optional alternate config dir) | `adapter = "claude"` |
 | `codex` | `codex` (`@openai/codex`) | `model`, `sandbox` (empty = `danger-full-access`, `"bypass"` skips sandbox and approvals), `reasoning_effort`, `profile`, `codex_home`, `quota_home`, `command`, `extra_args` | `adapter = "codex"` |
+| `pi` | `pi` (`@earendil-works/pi-coding-agent`) | `model` (empty = CLI default, or `"provider/id"`), `thinking`, `command`, `extra_args`, `session_dir` | `adapter = "pi"` |
 | `agy` (experimental) | `agy` (Google Antigravity CLI) | `model`, `effort`, `mode`, `permissions` (empty skips approvals; `"ask"` omits flag), `sandbox`, `command`, `extra_args` | `adapter = "agy"` |
 
 `adapter = "…"` is used by `recruit.py` to match and validate blocks; adapters themselves ignore it, and untagged blocks remain usable by any adapter. See `adapters/<name>/README.md` for full details on each adapter.

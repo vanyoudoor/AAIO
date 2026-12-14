@@ -9,7 +9,7 @@
 # Optional in every block: turn_timeout_minutes (default 60; decimals allowed).
 # The runtime enforces this time limit on a single CLI turn.
 
-# pi (default). See adapters/pi/README.md.
+# pi. See adapters/pi/README.md.
 [config1]
 adapter = "pi"
 model = ""                 # empty = pi's default model; "provider/id" to choose one
