@@ -2,9 +2,13 @@
 
 **1 · Watch comes first.** If you see **▶ Watch** as in the screenshot, click it to start the watcher. If you see **Ⅱ Watch**, it is already running. Opening the observer alone does not start it. While Watch is off, messages can arrive but cannot wake an instance.
 
-[![Observer with 25 numbered controls. The orange 1 points to the paused Watch button beside Root On. The release instance has one unread message.](images/observer-guide.png)](images/observer-guide.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/observer-guide-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="images/observer-guide.png">
+  <img alt="Observer with 25 numbered controls. The orange 1 points to the paused Watch button beside Root On. The release instance has one unread message." src="images/observer-guide.png">
+</picture>
 
-[Open the full-size screenshot](images/observer-guide.png) · [Start and select](#start-and-select) · [Toolbar](#toolbar) · [Read a turn](#read-a-turn) · [Messages](#messages) · [Session and controls](#session-and-controls)
+Full size: [Light](images/observer-guide.png) / [Dark](images/observer-guide-dark.png) · [Start and select](#start-and-select) · [Toolbar](#toolbar) · [Read a turn](#read-a-turn) · [Messages](#messages) · [Session and controls](#session-and-controls)
 
 ## Start and select
 

@@ -1,16 +1,12 @@
-# AAIO
+# AAIO technical reference
 
-*Agent · Adapter · Instance · Observer*
+[Project overview](.github/README.md) · [Quickstart](.github/README.md#quickstart) · [Observer guide](docs/observer.md) · [Deployment guide](DEPLOY.md)
 
-A local runtime for long-lived coding-agent instances. Rather than implementing a model loop or replacing your coding CLI, it gives existing coding CLIs (`pi`, Claude Code, Codex, and experimental Antigravity) a persistent **instance** — a workspace directory with its own `.aaio/` folder for identity, notes, inbox/outbox, and event logs — and lets multiple instances coordinate in a manager/worker tree.
+## Architecture
 
-The system separates **three loosely coupled responsibilities**:
+AAIO runs existing coding CLIs as long-lived instances. Each instance keeps its notes, inbox and event log in the workspace’s `.aaio/` directory, so it can switch CLIs without moving the work.
 
-1. **Connecting external CLIs** — wrapping each coding CLI (`pi`, `claude`, `codex`, and experimental `agy`) and translating its turns into contract events.
-2. **Messaging and waking** — managing long-lived instances, registries, concurrency locks, inbox/outbox delivery, budgets, and per-tick wake and execution orchestration.
-3. **Observing and operating** — a local web UI and HTTP backend for inspecting disk state, sending messages, running user-triggered operations, and hosting optional background **Jobs**.
-
-In the repository, those responsibilities live in **three source directories**, one per part of AAIO (Agent · Adapter · Instance · Observer):
+The agent is the external CLI. AAIO supplies three parts:
 
 | Directory | Role |
 |---|---|
@@ -229,5 +225,7 @@ The **Jobs** toggle in the left sidebar header of `serve.py` is off by default a
 - Script docstrings at the top of each `.py` file — exact options, defaults, and limits.
 
 ## License
+
+Copyright © 2026 [vanyoudoor](https://github.com/vanyoudoor)
 
 AAIO is licensed under the [Apache License 2.0](LICENSE). The coding CLIs are installed separately and have their own licenses.

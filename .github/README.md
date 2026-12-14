@@ -2,74 +2,27 @@
 
 *Agent · Adapter · Instance · Observer*
 
-**Run a team of coding agents on your own machine.**
-
-Give each coding agent an instance: a workspace with notes and an inbox. Send a task, close your browser, and come back to see which commands ran, who picked up the next step, and what still needs your attention. Switch coding tools without moving the work.
-
-[Quickstart](#quickstart) · [Observer guide](../docs/observer.md) · [Three loose parts](#three-loose-parts) · [Set up with an AI assistant](../docs/agent-setup.md) · [Deployment guide](../DEPLOY.md)
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../docs/images/observer-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="../docs/images/observer.png">
-  <img alt="The observer showing the instance tree on the left, an expanded build report and delegated task in the center, and a pending follow-up message above the composer" src="../docs/images/observer.png">
-</picture>
-
-*One screen, three things to check: who has work waiting (left), what a command returned (center), and whether your follow-up has been read (bottom). Shown with synthetic data.*
-
-> [!WARNING]
-> **Trusted local use only.** Agents run shell commands, edit files, and spend API credits without asking. A workspace is **not** a sandbox — start in an empty folder and use a separate account or container for untrusted work. The observer has no login: keep it on `127.0.0.1` and reach it remotely over SSH (see [Best practices](#best-practices)). Keep each agent's `.aaio/` folder out of Git.
+Plug in your coding **agents** with existing **adapters** or write your own.<br>
+Group **instances** to delegate tasks and keep working across sessions.<br>
+Track everyone’s progress in the **observer**.
 
 ## Three loose parts
 
-- **Adapter — connect a coding tool.** Use `pi`, Claude Code, Codex, or experimental Antigravity. Each workspace keeps its files, notes, and inbox when you switch CLIs. The new CLI starts its own conversation.
-- **Instance — hand off work.** A message is a file in `.aaio/inbox/`. [See how a message wakes an instance](#how-a-message-wakes-an-instance). A manager can delegate to workers and collect replies; scripts and CI can send tasks the same way.
-- **Observer — see what happened.** Inspect a command and its output, check whether a message was read, send a follow-up, or stop a run. The web UI reads the event log, so you don't have to keep a tab open.
+- **Adapter.** Use `pi`, Claude Code, Codex or experimental Antigravity, or [write an adapter](../adapters/INTERFACE.md) for another CLI. Switch agents without moving the workspace. The new CLI starts its own conversation.
+- **Instance.** Each workspace keeps its notes, inbox and history in `.aaio/`. A manager can send tasks to workers and collect their replies. Scripts and CI can send tasks by writing files to the same inboxes.
+- **Observer.** Open the web UI to inspect commands, send a follow-up or stop a run. Instances can exchange messages and wake each other even when the observer server is off.
 
-The agent is the external CLI. AAIO supplies the other three parts. See the [technical reference](../README.md) for how they fit together.
-
-## Quickstart
-
-Requires **Linux, WSL, or macOS** and **Python 3.11+**. The project is in testing; start in a new, empty workspace. Choose the path that fits you:
-
-### 1. You already use an AI coding assistant
-
-Give your assistant the link to [the assistant setup guide](../docs/agent-setup.md) and this prompt:
-
-> Follow the linked guide to install AAIO and create one instance in an empty folder. Ask me which CLI to use and wait for approval before making changes. Verify the setup with one message.
-
-### 2. You have an API key but no coding CLI
-
-On GitHub, choose **Code → Download ZIP** and extract it to a folder you plan to keep. Open a terminal in that folder and run:
-
-```bash
-python3 setup.py
-```
-
-The wizard checks Python and offers to install the official `pi` CLI with npm (Node.js 22.19.0+). Choose a provider, enter your API key, and accept the suggested model or pick another. The wizard sends a small test request, creates `~/aaio-demo`, starts the watcher and observer, and opens the UI.
-
-**Your first message:** *“What can you do, and how do I add a second instance?”*
-
-### 3. You already use `pi`
-
-From the repository root (Git clone or extracted ZIP):
-
-```bash
-python3 instance/init.py
-export PATH="$HOME/.local/bin:$PATH"
-recruit.py ~/aaio-demo
-watch.py --daemon
-serve.py
-```
-
-Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI. Closing your browser stops neither the observer nor the instances. Run `watch.py --stop` to pause new runs across the whole installation while active turns finish.
-
-For Claude Code, Codex, experimental Antigravity, custom paths, switching CLIs, or uninstalling, see the [Deployment guide](../DEPLOY.md).
+[Quickstart](#quickstart) · [Using the observer](#using-the-observer) · [Technical reference](../README.md) · [Deployment guide](../DEPLOY.md)
 
 ## How a message wakes an instance
 
-**Sending a message puts a file in an inbox. It doesn’t start a model.** In the screenshot above, `release` asks `docs` to fix two links. Here’s what happens after you start Watch.
+**Sending a message puts a file in an inbox. It doesn’t start a model.** Suppose the `release` manager asks its `docs` worker to fix two broken links. With Watch running, here’s how the task reaches `docs`.
 
-![Watch scans the registry tree. In the release group, tests has an empty inbox. Only docs has a task, so its runtime starts a CLI turn through the adapter.](../docs/images/message-wake.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/images/message-wake-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/images/message-wake.png">
+  <img alt="Watch scans the registry tree. In the release group, tests has an empty inbox. Only docs has a task, so its runtime starts a CLI turn through the adapter." src="../docs/images/message-wake.png">
+</picture>
 
 1. **Deliver.** `release` writes a file with `to: docs` in its outbox. Its runtime looks up `docs` by name and delivers the file to `docs/.aaio/inbox/`. The observer and external scripts can write to that inbox directly.
 2. **Scan.** One `watch.py` walks the tree of `registry.toml` files every 60 seconds by default. After delivering a task, the observer or the sending runtime asks Watch to scan right away (dashed arrow). A script can do the same with `watch.py --wake`.
@@ -94,9 +47,73 @@ Delivery adds the sender and remaining budget. The recipient reads the file in i
 
 </details>
 
+## Quickstart
+
+> [!WARNING]
+> **Trusted local use only.** Agents run shell commands, edit files, and spend API credits without asking. A workspace is **not** a sandbox — start in an empty folder and use a separate account or container for untrusted work. The observer has no login: keep it on `127.0.0.1` and reach it remotely over SSH (see [Best practices](#best-practices)). Keep each agent's `.aaio/` folder out of Git.
+
+Requires **Linux, WSL, or macOS** and **Python 3.11+**. The project is in testing; start in a new, empty workspace. Choose the path that fits you:
+
+### 1. You already use an AI coding assistant
+
+Copy this whole block into your assistant:
+
+```text
+Help me install AAIO. Follow this guide:
+https://github.com/vanyoudoor/AAIO/blob/main/docs/agent-setup.md
+
+If you already have the project folder, read docs/agent-setup.md there.
+If you can't access either copy, ask me for the guide before proceeding.
+
+Ask which coding CLI and model I want. Check for an existing installation.
+Show me the plan and wait for my approval before making changes or spending money.
+Create one instance in a new, empty folder. Verify it with one message
+and show me the reply.
+```
+
+### 2. You have an API key but no coding CLI
+
+On GitHub, choose **Code → Download ZIP** and extract it to a folder you plan to keep. Open a terminal in that folder and run:
+
+```bash
+python3 setup.py
+```
+
+The wizard checks Python and offers to install the official `pi` CLI with npm (Node.js 22.19.0+). Choose a provider, enter your API key, and accept the suggested model or pick another. The wizard sends a small test request, creates `~/aaio-demo`, starts the watcher and observer, and opens the UI.
+
+**Your first message:**
+
+```text
+What can you do, and how do I add a second instance?
+```
+
+### 3. You already use `pi`
+
+For a fresh installation with a working `pi` login, paste this block into a terminal at the repository root. If a step fails, the remaining commands won’t run.
+
+```bash
+python3 instance/init.py &&
+export PATH="$HOME/.local/bin:$PATH" &&
+recruit.py ~/aaio-demo &&
+watch.py --daemon &&
+serve.py
+```
+
+Open <http://127.0.0.1:8765>. Leave `serve.py` running while you use the web UI. Closing your browser stops neither the observer nor the instances. Run `watch.py --stop` to pause new runs across the whole installation while active turns finish.
+
+For Claude Code, Codex, experimental Antigravity, custom paths, switching CLIs, or uninstalling, see the [Deployment guide](../DEPLOY.md).
+
 ## Using the observer
 
 **Check Watch first.** If the sidebar shows **▶ Watch**, click it to start automatic wakes. If it shows **Ⅱ Watch**, the watcher is already running. [See all 25 controls on one numbered screenshot](../docs/observer.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/images/observer-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/images/observer.png">
+  <img alt="The observer showing the instance tree on the left, an expanded build report and delegated task in the center, and a pending follow-up message above the composer" src="../docs/images/observer.png">
+</picture>
+
+*One screen, three things to check: who has work waiting (left), what a command returned (center), and whether your follow-up has been read (bottom). Shown with synthetic data.*
 
 - **Select an instance** in the sidebar tree to view its conversation and inbox. On a phone, tap the people icon at the top left to open the tree.
 - **Inspect a run.** Expand **Wake** to see the messages that started it, and expand any tool call to inspect the command and its output.
@@ -116,9 +133,23 @@ Delivery adds the sender and remaining budget. The recipient reads the file in i
 
 ## Best practices
 
-**Use it from all your devices.** Run the team on one always-on machine. Connect your devices with [Tailscale](https://tailscale.com) and open the observer through an SSH tunnel (`ssh -L 8765:127.0.0.1:8765 <host>`), without exposing the observer to the network.
+### Example team
 
-**Give compute to one instance.** Route long or heavy jobs (training, simulations, batch runs) through a single instance that owns the queue. Other instances send it a request and get a message back when the job is done, instead of competing for the same CPU or GPU.
+```text
+manager                     (agy-neon)
+├── coordinator             (agy-hydrogen)
+├── frontend                (claude-opus)
+│   └── frontend assistant  (claude-sonnet)
+├── backend                 (codex-astra)
+│   └── backend assistant   (codex-sol)
+├── trial user              (pi-deepseek)
+├── trial user              (pi-qwen-local)
+└── compute manager         (codex-sol)
+```
+
+### Working across sessions and machines
+
+**Use it from all your devices.** Run the team on one always-on machine. Connect your devices with [Tailscale](https://tailscale.com) and open the observer through an SSH tunnel (`ssh -L 8765:127.0.0.1:8765 <host>`), without exposing the observer to the network.
 
 **Add document discipline.** Each instance starts with `IDENTITY.md` and `HANDOFF.md`. Add `DECISION.md` for standing decisions and a few files for recurring work:
 
@@ -150,5 +181,7 @@ Start every document with a short header that says what it records and how to ad
 **Can I move the repository folder?** The installed commands point back to it. After moving the cloned or extracted folder, run `python3 instance/init.py` again from the new location with the original installation options.
 
 ## License
+
+Copyright © 2026 [vanyoudoor](https://github.com/vanyoudoor)
 
 AAIO is licensed under the [Apache License 2.0](../LICENSE). The coding CLIs are installed separately and have their own licenses.
